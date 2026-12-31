@@ -906,6 +906,8 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			return errs.ErrTransactionNotFound
 		}
 
+		transaction.CreatedBy = oldTransaction.CreatedBy
+
 		if oldTransaction.Type != models.TRANSACTION_DB_TYPE_MODIFY_BALANCE &&
 			oldTransaction.Type != models.TRANSACTION_DB_TYPE_INCOME &&
 			oldTransaction.Type != models.TRANSACTION_DB_TYPE_EXPENSE &&
@@ -2162,6 +2164,7 @@ func (s *TransactionService) GetRelatedTransferTransaction(originalTransaction *
 	relatedTransaction := &models.Transaction{
 		TransactionId:        originalTransaction.RelatedId,
 		Uid:                  originalTransaction.Uid,
+		CreatedBy:            originalTransaction.CreatedBy,
 		Deleted:              originalTransaction.Deleted,
 		Type:                 relatedType,
 		CategoryId:           originalTransaction.CategoryId,
@@ -2616,6 +2619,7 @@ func (s *TransactionService) GetTransactionIds(transactions []*models.Transactio
 }
 
 func (s *TransactionService) doCreateTransaction(c core.Context, database datastore.Database, sess datastore.DatabaseSession, transaction *models.Transaction, transactionTagIndexes []*models.TransactionTagIndex, tagIds []int64, pictureIds []int64, pictureUpdateModel *models.TransactionPictureInfo) error {
+	transaction.CreatedBy = core.TransactionActor(c)
 	// Get and verify source and destination account
 	sourceAccount, destinationAccount, err := s.getAccountModels(sess, transaction)
 

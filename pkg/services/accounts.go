@@ -279,6 +279,7 @@ func (s *AccountService) CreateAccounts(c core.Context, mainAccount *models.Acco
 			newTransaction := &models.Transaction{
 				TransactionId:        transactionId,
 				Uid:                  allAccounts[i].Uid,
+				CreatedBy:            core.TransactionActor(c),
 				Deleted:              false,
 				Type:                 models.TRANSACTION_DB_TYPE_MODIFY_BALANCE,
 				TransactionTime:      transactionTime,
@@ -420,6 +421,7 @@ func (s *AccountService) ModifyAccounts(c core.Context, mainAccount *models.Acco
 				newTransaction := &models.Transaction{
 					TransactionId:        transactionId,
 					Uid:                  childAccount.Uid,
+					CreatedBy:            core.TransactionActor(c),
 					Deleted:              false,
 					Type:                 models.TRANSACTION_DB_TYPE_MODIFY_BALANCE,
 					TransactionTime:      transactionTime,

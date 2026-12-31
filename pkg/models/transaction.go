@@ -125,6 +125,7 @@ const (
 
 // Transaction represents transaction data stored in database
 type Transaction struct {
+	CreatedBy            int64             `xorm:"NOT NULL DEFAULT 0" json:"-"`
 	TransactionId        int64             `xorm:"PK"`
 	Uid                  int64             `xorm:"UNIQUE(UQE_transaction_uid_time) INDEX(IDX_transaction_uid_deleted_time) INDEX(IDX_transaction_uid_deleted_type_time) INDEX(IDX_transaction_uid_deleted_type_account_id_time) INDEX(IDX_transaction_uid_deleted_category_id_time) INDEX(IDX_transaction_uid_deleted_account_id_time) INDEX(IDX_transaction_uid_deleted_time_longitude_latitude) NOT NULL"`
 	Deleted              bool              `xorm:"INDEX(IDX_transaction_uid_deleted_time) INDEX(IDX_transaction_uid_deleted_type_time) INDEX(IDX_transaction_uid_deleted_type_account_id_time) INDEX(IDX_transaction_uid_deleted_category_id_time) INDEX(IDX_transaction_uid_deleted_account_id_time) INDEX(IDX_transaction_uid_deleted_time_longitude_latitude) NOT NULL"`
@@ -199,7 +200,7 @@ type TransactionModifyRequest struct {
 
 // TransactionCreateBatchRequest represents all parameters of transaction creation batch request
 type TransactionCreateBatchRequest struct {
-	Transactions    []*TransactionCreateRequest `json:"transactions"`
+	Transactions []*TransactionCreateRequest `json:"transactions"`
 }
 
 // TransactionImportRequest represents all parameters of transaction import request
@@ -424,6 +425,7 @@ type TransactionGeoLocationResponse struct {
 
 // TransactionInfoResponse represents a view-object of transaction
 type TransactionInfoResponse struct {
+	CreatorLabel         string                                   `json:"creatorLabel,omitempty"`
 	Id                   int64                                    `json:"id,string"`
 	TimeSequenceId       int64                                    `json:"timeSequenceId,string"`
 	Type                 TransactionType                          `json:"type"`
@@ -689,6 +691,7 @@ func (t *Transaction) ToTransactionInfoResponse(tagIds []int64, editable bool) *
 		DestinationAmount:    destinationAmount,
 		HideAmount:           t.HideAmount,
 		TagIds:               utils.Int64ArrayToStringArray(tagIds),
+		CreatorLabel:         core.CreatorLabel(t.Uid, t.CreatedBy),
 		Comment:              t.Comment,
 		GeoLocation:          geoLocation,
 		Editable:             editable,
