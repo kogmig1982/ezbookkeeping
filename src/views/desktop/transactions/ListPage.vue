@@ -624,6 +624,7 @@
                                                 :aria-label="tt('Transaction Pictures')" role="img"
                                                 v-if="showPictureIndicatorInTransactionListPage && transaction.pictures?.length">
                                         </v-icon>
+                                        <span v-if="transaction.creatorLabel">[{{ transaction.creatorLabel }}] </span>
                                         {{ transaction.comment }}
                                     </td>
                                 </tr>

@@ -71,7 +71,7 @@ func (a *DataManagementsApi) ExportDataToEzbookkeepingTSVHandler(c *core.WebCont
 
 // DataStatisticsHandler returns user data statistics
 func (a *DataManagementsApi) DataStatisticsHandler(c *core.WebContext) (any, *errs.Error) {
-	uid := c.GetCurrentUid()
+	uid := c.GetBookkeepingUid()
 	totalAccountCount, err := a.accounts.GetTotalAccountCountByUid(c, uid)
 
 	if err != nil {
@@ -160,6 +160,9 @@ func (a *DataManagementsApi) DataStatisticsHandler(c *core.WebContext) (any, *er
 
 // ClearAllDataHandler deletes all user data
 func (a *DataManagementsApi) ClearAllDataHandler(c *core.WebContext) (any, *errs.Error) {
+	if c.GetBookkeepingUid() != c.GetCurrentUid() {
+		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
 	var clearDataReq models.ClearDataRequest
 	err := c.ShouldBindJSON(&clearDataReq)
 
@@ -256,6 +259,9 @@ func (a *DataManagementsApi) ClearAllDataHandler(c *core.WebContext) (any, *errs
 
 // ClearAllTransactionsHandler deletes all transactions
 func (a *DataManagementsApi) ClearAllTransactionsHandler(c *core.WebContext) (any, *errs.Error) {
+	if c.GetBookkeepingUid() != c.GetCurrentUid() {
+		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
 	var clearDataReq models.ClearDataRequest
 	err := c.ShouldBindJSON(&clearDataReq)
 
@@ -296,6 +302,9 @@ func (a *DataManagementsApi) ClearAllTransactionsHandler(c *core.WebContext) (an
 
 // ClearAllTransactionsByAccountHandler deletes all transactions of specified account
 func (a *DataManagementsApi) ClearAllTransactionsByAccountHandler(c *core.WebContext) (any, *errs.Error) {
+	if c.GetBookkeepingUid() != c.GetCurrentUid() {
+		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
 	var clearDataReq models.ClearAccountTransactionsRequest
 	err := c.ShouldBindJSON(&clearDataReq)
 
@@ -369,7 +378,7 @@ func (a *DataManagementsApi) getExportedFileContent(c *core.WebContext, fileType
 		clientTimezone = time.Local
 	}
 
-	uid := c.GetCurrentUid()
+	uid := c.GetBookkeepingUid()
 	user, err := a.users.GetUserById(c, uid)
 
 	if err != nil {

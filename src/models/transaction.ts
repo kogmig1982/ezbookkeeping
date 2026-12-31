@@ -28,6 +28,7 @@ export class Transaction implements TransactionInfoResponse {
     public destinationAmount: number;
     public hideAmount: boolean;
     public tagIds: string[];
+    public creatorLabel?: string;
     public comment: string;
     public editable: boolean;
 
@@ -333,6 +334,8 @@ export class Transaction implements TransactionInfoResponse {
             transactionResponse.comment,
             transactionResponse.editable
         );
+
+        transaction.creatorLabel = transactionResponse.creatorLabel;
 
         if (transactionResponse.category) {
             transaction.setCategory(TransactionCategory.of(transactionResponse.category));
@@ -664,6 +667,7 @@ export interface TransactionReconciliationStatementRequest {
 export type TransactionGeoLocationResponse = Coordinate;
 
 export interface TransactionInfoResponse {
+    readonly creatorLabel?: string;
     readonly id: string;
     readonly timeSequenceId: string;
     readonly type: number;

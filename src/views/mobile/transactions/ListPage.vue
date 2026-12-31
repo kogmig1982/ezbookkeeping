@@ -270,10 +270,11 @@
                                             </div>
                                         </div>
                                         <div class="item-text">
-                                            <div class="transaction-description" v-if="transaction.comment || (showPictureIndicatorInTransactionListPage && transaction.pictures?.length)">
+                                            <div class="transaction-description" v-if="transaction.creatorLabel || transaction.comment || (showPictureIndicatorInTransactionListPage && transaction.pictures?.length)">
                                                 <f7-icon class="transaction-picture-indicator" f7="photo" size="16"
                                                          :aria-label="tt('Transaction Pictures')" role="img"
                                                          v-if="showPictureIndicatorInTransactionListPage && transaction.pictures?.length"/>
+                                                <span v-if="transaction.creatorLabel">[{{ transaction.creatorLabel }}] </span>
                                                 <span>{{ transaction.comment }}</span>
                                             </div>
                                         </div>
