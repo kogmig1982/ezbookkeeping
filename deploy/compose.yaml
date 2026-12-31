@@ -1,0 +1,28 @@
+name: ezbookkeeping
+services:
+  ezbookkeeping:
+    image: local/ezbookkeeping:056a1ea
+    pull_policy: never
+    restart: always
+    init: true
+    entrypoint: ["/bin/sh", "-c", "echo $$$$ > /tmp/ebk.pid && exec /docker-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD", "sh", "/check.sh"]
+      interval: 20s
+      timeout: 32s
+      retries: 2
+      start_period: 60s
+    env_file: .env
+    ports:
+      - "127.0.0.1:18065:8080"
+    volumes:
+      - ./check.sh:/check.sh:ro
+      - D:/tools/ezBookkeeping/data:/ezbookkeeping/data
+      - D:/tools/ezBookkeeping/storage:/ezbookkeeping/storage
+      - D:/tools/ezBookkeeping/log:/ezbookkeeping/log
+    networks:
+      - proxy
+networks:
+  proxy:
+    external: true
+    name: nginxproxymanager_default

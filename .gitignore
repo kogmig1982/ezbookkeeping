@@ -165,3 +165,13 @@ ezbookkeeping
 /data/
 /storage/
 /log/
+
+# Only deployment code and redacted templates belong in Git.
+/deploy/*
+!/deploy/.env.example
+!/deploy/.gitattributes
+!/deploy/*.ps1
+!/deploy/compose.yaml
+!/deploy/check.sh
+**/.env.*
+!/deploy/.env.example

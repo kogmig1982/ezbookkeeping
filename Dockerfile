@@ -1,5 +1,6 @@
 # Build backend binary file
 FROM golang:1.27.4-alpine3.24 AS be-builder
+ARG SOURCE_REVISION
 ARG RELEASE_BUILD
 ARG BUILD_PIPELINE
 ARG BUILD_UNIXTIME
@@ -20,6 +21,7 @@ RUN ./build.sh backend
 
 # Build frontend files
 FROM --platform=$BUILDPLATFORM node:26.13.1-alpine3.24 AS fe-builder
+ARG SOURCE_REVISION
 ARG RELEASE_BUILD
 ARG BUILD_PIPELINE
 ARG BUILD_UNIXTIME
