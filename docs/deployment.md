@@ -1,19 +1,37 @@
-# 发布、验证与回退
+# Windows 单机发布、备份与回退
 
-适用于本 Fork 的 Docker Compose 部署。仅在明确的部署任务中执行。源码和运行目录分离。以下 Compose 命令在经过确认的运行目录执行，不要将密钥或解析后的完整配置粘贴到日志。
+正式副本为 `D:\code\other\ezbookkeeping`，运行清单位于 `deploy`。进入该副本后执行下面的 PowerShell 命令。托管任务目录仅用于开发和检查。不要直接从其他克隆操作同名生产容器。
 
-## 切换前
+| 位置 | 用途 |
+| --- | --- |
+| `deploy/.env` | 本机私有配置，包括签名密钥、域名、注册策略、可选 SMTP |
+| `deploy/.env.example` | 只含示例。已有安装必须保留原签名密钥 |
+| `deploy/compose.yaml`、`deploy/check.sh` | Compose 项目、网络和应用探针 |
+| `deploy/compose.override.yaml` | 脚本生成的本地镜像选择，不入库 |
+| `D:\tools\ezBookkeeping` | data、storage、log 和 backups，独立于 Git 工作树 |
 
-1. 记录当前提交、镜像 ID、Compose 服务名、挂载和入口。用 `docker compose ps`、`docker compose config --images` 核对。保留旧镜像和配置。
-2. 在干净副本完成[测试](testing.md)，按提交号构建独立镜像，确认镜像报告的版本和提交。先用隔离数据库试启动、登录并验证读写。模拟进程退出和 HTTP 无响应只在隔离容器执行。
-3. 确认维护窗口。SQLite 部署先停止所有写入者，再将整个 data、storage、配置、环境密钥和健康检查脚本备份到受限目录，核对校验值。其他数据库使用一致性备份。恢复验证在受控恢复环境完成，不把生产副本当作测试样本。
+## 常用命令
 
-## 发布和验收
+```powershell
+# 只检查脚本、忽略规则及 Compose 结构
+.\deploy\test.ps1
+# 仅构建已提交、干净工作树对应的镜像
+.\deploy\build.ps1
+# 应用 .env 修改，保持现有镜像
+.\deploy\deploy.ps1 -UseCurrentImage
+# 从当前提交构建并发布
+.\deploy\deploy.ps1
+# 单独冷备份，短暂停写后重启
+.\deploy\backup.ps1
+# 用最近一次备份的程序和配置回退，或显式传入 -BackupId
+.\deploy\rollback.ps1
+```
 
-更新镜像引用，保留数据挂载、网络别名、注册策略和代理设置。执行 `docker compose config -q`，成功后执行 `docker compose up -d --wait --wait-timeout 90`。检查镜像、健康状态和重启次数。分别验证本机地址、公网 HTTPS、重定向、登录、原账本可读性和注册限制，不向正式账本写测试流水。
+适用于现有 SQLite 服务。首次安装需先准备数据库、运行目录、Nginx Proxy Manager 网络、有效 .env 和可用本地镜像。脚本会检查现有 SQLite 和挂载。密钥在本机保存，避免运行输出完整配置的命令。不要使用清空忽略文件的 Git 清理命令。备份目录包含凭据和财务数据，应限权并另外做异机备份。
 
-当前部署依赖 Windows 登录后启动的 Docker Desktop。检查 Docker 自动启动、容器 restart 策略及外置 check.sh 的挂载。健康状态标记本身不会重启容器。当前脚本在启动宽限期后连续探测失败时终止应用，由 Docker 拉起。更换镜像时复核 PID 和可执行路径。未实测主机重启时不要宣称无人登录可用。
+## 发布和故障恢复
 
-## 失败处理
-
-健康检查超时、域名异常、登录失败、余额异常或越权时停止切换并限制写入。保存故障现场与切换后新增数据。确认旧程序兼容当前库时恢复旧配置和镜像，再次执行启动与验收。存在不兼容迁移时，先在隔离位置恢复匹配版本的备份并核对新增流水，确认恢复方案及影响后再切回。禁止直接用旧库覆盖新流水。记录起止时间、版本、结果和未决风险。
+1. 确认分支、提交、镜像来源和兼容性。先用独立服务演练迁移，完成[测试](testing.md)。默认构建通过 git archive 仅发送已提交文件，使用上游 BUILD_PIPELINE=1 模式，外部汇率联机检查需另跑。构建失败不停止应用。
+2. 在维护窗口执行部署。共享锁防止脚本同时切换。先保留旧镜像和上次健康配置，停写并校验 data、storage 文件副本。保持部署期间无其他写入进程。恢复启动后检查镜像、挂载、Docker 健康、本机页面和公网 HTTPS。随后人工确认登录、旧账本、附件、注册策略。
+3. 启动或探测失败时自动回退程序与配置。latest.txt 指向最近的冷备份，current.txt 指向上次健康配置。独立备份也更新 latest.txt。使用 `-BackupId backup-YYYYMMDD-HHmmss-fff` 选择历史备份。保留本地回滚镜像标签，不要未经核对清理。回退会用快照覆盖 .env、compose.yaml 和 check.sh，可能产生 Git 差异。
+4. 脚本不自动还原账本。若迁移不兼容，先暂停写入并保护新增流水，在隔离副本验证恢复和合并方案，确认后再还原。Docker Desktop 依赖 Windows 登录。容器退出由 restart 策略处理，探针在宽限期后连续失败时终止应用进程。

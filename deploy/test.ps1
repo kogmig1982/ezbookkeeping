@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-Set-Location "$PSScriptRoot/.."
+Push-Location "$PSScriptRoot/.."
+try {
 foreach ($file in (Get-ChildItem deploy/*.ps1)) {
     $null = [scriptblock]::Create([IO.File]::ReadAllText($file.FullName))
 }
@@ -12,3 +13,4 @@ if ((Get-Content deploy/check.sh -Raw).Contains("`r")) { throw 'check.sh must us
 docker compose --env-file deploy/.env.example -f deploy/compose.yaml config --no-env-resolution -q
 if ($LASTEXITCODE) { throw 'Invalid compose file' }
 Write-Host 'Deployment checks passed'
+} finally { Pop-Location }
