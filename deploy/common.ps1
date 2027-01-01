@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $DeployRoot = $PSScriptRoot
-$RuntimeRoot = 'D:\tools\ezBookkeeping'
+$RuntimeRoot = 'D:\code\other\ezbookkeeping-runtime'
 $BackupRoot = Join-Path $RuntimeRoot 'backups'
 $Project = 'ezbookkeeping'
 $Container = "$Project-ezbookkeeping-1"
@@ -115,6 +115,11 @@ function Restore-Release([string]$Id) {
     foreach ($file in 'compose.yaml','check.sh','.env') {
         Copy-Item -LiteralPath "$dir\$file" -Destination $DeployRoot -Force
     }
+    # Keep pre-migration snapshots immutable. Rebase only the restored manifest.
+    $manifest = Join-Path $DeployRoot 'compose.yaml'
+    $yaml = [IO.File]::ReadAllText($manifest)
+    $yaml = $yaml.Replace('D:/tools/ezBookkeeping/', $RuntimeRoot.Replace('\','/') + '/')
+    [IO.File]::WriteAllText($manifest, $yaml, [Text.UTF8Encoding]::new($false))
     Set-ReleaseImage $tag
     Start-Release $image
     Write-Host "Restored release from $Id. Database and storage were not overwritten."

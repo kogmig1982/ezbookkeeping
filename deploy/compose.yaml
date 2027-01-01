@@ -17,9 +17,9 @@ services:
       - "127.0.0.1:18065:8080"
     volumes:
       - ./check.sh:/check.sh:ro
-      - D:/tools/ezBookkeeping/data:/ezbookkeeping/data
-      - D:/tools/ezBookkeeping/storage:/ezbookkeeping/storage
-      - D:/tools/ezBookkeeping/log:/ezbookkeeping/log
+      - D:/code/other/ezbookkeeping-runtime/data:/ezbookkeeping/data
+      - D:/code/other/ezbookkeeping-runtime/storage:/ezbookkeeping/storage
+      - D:/code/other/ezbookkeeping-runtime/log:/ezbookkeeping/log
     networks:
       - proxy
 networks:
